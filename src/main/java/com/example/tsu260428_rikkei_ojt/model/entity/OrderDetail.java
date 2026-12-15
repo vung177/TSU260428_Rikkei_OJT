@@ -23,7 +23,7 @@ public class OrderDetail {
     private Order order;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @MapsId("product_id")
+    @MapsId("productId")
     @JoinColumn(name = "product_id",nullable = false)
     private Product product;
 

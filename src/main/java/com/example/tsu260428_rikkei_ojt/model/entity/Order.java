@@ -44,7 +44,7 @@ public class Order {
     @Column(name = "receive_name",nullable = false,length = 100)
     private String receiveName;
 
-    @Column(name = "receive_address",nullable = false,length = 100)
+    @Column(name = "receive_address",nullable = false)
     private String receiveAddress;
 
     @Column(name = "receive_phone",nullable = false,length = 15)
