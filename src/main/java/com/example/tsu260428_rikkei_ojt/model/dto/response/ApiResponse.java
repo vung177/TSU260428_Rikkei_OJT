@@ -33,7 +33,7 @@ public class ApiResponse<T>{
         return success(200,"success",data);
     }
 
-    public static<T> ApiResponse<T> success(int status,String message,T data,Object errors){
+    public static<T> ApiResponse<T> error(int status,String message,Object errors){
         return ApiResponse.<T>builder()
                 .status(status)
                 .message(message)
