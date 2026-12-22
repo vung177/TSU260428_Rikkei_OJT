@@ -24,8 +24,7 @@ public class AuthController {
     @PostMapping("/sign-up")
     public ResponseEntity<ApiResponse<UserSummaryResponse>> signUp(@Valid @RequestBody SignUpRequest request) {
         UserSummaryResponse data = authService.signUp(request);
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(ApiResponse.success(201,"Account registed succeesfully", data));
+        return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success(201,"Account registed succeesfully", data));
     }
 
     @PostMapping("/sign-in")

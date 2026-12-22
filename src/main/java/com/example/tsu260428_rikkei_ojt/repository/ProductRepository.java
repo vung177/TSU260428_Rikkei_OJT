@@ -12,20 +12,30 @@ import java.util.List;
 import java.util.Optional;
 
 public interface ProductRepository extends JpaRepository<Product, Long> {
-    /**
-     * Public Queries
-     */
+    boolean existsByProductNameIgnoreCase(String productName);
+    boolean existsByProductNameIgnoreCaseAndProductIdNot(String productName,Long productId);
 
+    // Admin Queries
+    @Query(
+            value="select p from Product p join fetch p.category where p.isDeleted=false",
+            countQuery = "select count(p) from Product p where p.isDeleted=false"
+    )
+    Page<Product>findAllAdminProducts(Pageable pageable);
+    @Query(
+            "select p from Product p join fetch p.category where p.productId=:productId and p.isDeleted=false"
+    ) Optional<Product>findAdminProductById(@Param("productId")Long productId);
+
+    // User Queries
     @Query(
             value="select p from Product p join fetch p.category c where p.isDeleted = false and c.status = true",
             countQuery="select count(p) from Product p where p.isDeleted = false and p.category.status = true"
     )
-    Page<Product> findAllPublicProducts(Pageable pageable);
+    Page<Product> findAllUserProducts(Pageable pageable);
 
     @Query(
             "select p from Product p join fetch p.category c where p.productId = :productId and p.isDeleted = false and c.status = true"
     )
-    Optional<Product> findPublicProductById(@Param("productId") Long productId);
+    Optional<Product> findUserProductById(@Param("productId") Long productId);
 
     @Query(
             value= """
@@ -41,16 +51,16 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
                                 or lower(coalesce(p.description, '')) like lower(concat('%', :keyword, '%'))) 
                 """
     )
-    Page<Product> searchPublicProducts(@Param("keyword") String keyword, Pageable pageable);
+    Page<Product> searchUserProducts(@Param("keyword") String keyword, Pageable pageable);
 
     @Query(
             value = "select p from Product p join fetch p.category c where p.isDeleted=false and c.status = true and c.categoryId= :categoryId",
             countQuery = "select count(p) from Product p where p.isDeleted = false and p.category.status = true and p.category.categoryId = :categoryId"
     )
-    Page<Product> findPublicProductsByCategoryId(@Param("categoryId") Long categoryId, Pageable pageable);
+    Page<Product> findUserProductsByCategoryId(@Param("categoryId") Long categoryId, Pageable pageable);
 
     @Query("select p from Product p join fetch p.category c where p.isDeleted = false and c.status = true and p.isFeatured = true order by p.createdAt desc, p.productId desc ")
-    List<Product> findFeaturedProducts(Pageable gapeable);
+    List<Product> findFeaturedProducts(Pageable pageable);
 
     @Query("select p from Product p join fetch p.category c where p.isDeleted = false and c.status = true order by p.createdAt desc, p.productId desc")
     List<Product> findNewProducts(Pageable pageable);

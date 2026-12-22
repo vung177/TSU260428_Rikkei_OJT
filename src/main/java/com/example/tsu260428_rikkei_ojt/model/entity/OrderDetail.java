@@ -2,7 +2,6 @@ package com.example.tsu260428_rikkei_ojt.model.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-import org.hibernate.annotations.Fetch;
 
 import java.math.BigDecimal;
 
@@ -19,7 +18,7 @@ public class OrderDetail {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @MapsId("orderId")
-    @JoinColumn(name = "order_id", nullable = false)
+    @JoinColumn(name = "order_id",nullable = false)
     private Order order;
 
     @ManyToOne(fetch = FetchType.LAZY)

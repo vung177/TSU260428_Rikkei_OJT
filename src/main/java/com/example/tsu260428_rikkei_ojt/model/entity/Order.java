@@ -51,14 +51,14 @@ public class Order {
     private String receivePhone;
 
     @CreationTimestamp
-    @Column(name = "created_at", nullable = false, updatable = false)
+    @Column(name = "created_at", nullable = false,updatable = false)
     private LocalDateTime createdAt;
 
     @Column(name = "received_at")
     private LocalDateTime receivedAt;
 
     @Builder.Default
-    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL,orphanRemoval = true)
+    @OneToMany(mappedBy = "order",cascade = CascadeType.ALL,orphanRemoval = true)
     private List<OrderDetail> orderDetails = new ArrayList<>();
 
     @PrePersist
