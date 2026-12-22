@@ -9,7 +9,6 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.List;
-import java.util.Optional;
 
 public interface ProductRepository extends JpaRepository<Product, Long> {
     boolean existsByProductNameIgnoreCase(String productName);
@@ -17,25 +16,17 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 
     // Admin Queries
     @Query(
-            value="select p from Product p join fetch p.category where p.isDeleted=false",
-            countQuery = "select count(p) from Product p where p.isDeleted=false"
+            value = "select p from Product p join fetch p.category where p.isDeleted = false",
+            countQuery = "select count(p) from Product p where p.isDeleted = false"
     )
-    Page<Product>findAllAdminProducts(Pageable pageable);
-    @Query(
-            "select p from Product p join fetch p.category where p.productId=:productId and p.isDeleted=false"
-    ) Optional<Product>findAdminProductById(@Param("productId")Long productId);
+    Page<Product> findAllAdminProducts(Pageable pageable);
 
     // User Queries
     @Query(
-            value="select p from Product p join fetch p.category c where p.isDeleted = false and c.status = true",
-            countQuery="select count(p) from Product p where p.isDeleted = false and p.category.status = true"
+            value = "select p from Product p join fetch p.category c where p.isDeleted = false and c.status = true",
+            countQuery = "select count(p) from Product p where p.isDeleted = false and p.category.status = true"
     )
     Page<Product> findAllUserProducts(Pageable pageable);
-
-    @Query(
-            "select p from Product p join fetch p.category c where p.productId = :productId and p.isDeleted = false and c.status = true"
-    )
-    Optional<Product> findUserProductById(@Param("productId") Long productId);
 
     @Query(
             value= """

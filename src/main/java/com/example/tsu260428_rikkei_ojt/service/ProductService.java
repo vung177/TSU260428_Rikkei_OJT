@@ -1,9 +1,11 @@
 package com.example.tsu260428_rikkei_ojt.service;
 
-import com.example.tsu260428_rikkei_ojt.exception.BadRequestException;
+import com.example.tsu260428_rikkei_ojt.exception.DuplicateResourceException;
 import com.example.tsu260428_rikkei_ojt.exception.ResourceNotFoundException;
+import com.example.tsu260428_rikkei_ojt.model.dto.request.ProductRequest;
 import com.example.tsu260428_rikkei_ojt.model.dto.response.PageResponse;
 import com.example.tsu260428_rikkei_ojt.model.dto.response.ProductResponse;
+import com.example.tsu260428_rikkei_ojt.model.entity.Category;
 import com.example.tsu260428_rikkei_ojt.model.entity.OrderStatus;
 import com.example.tsu260428_rikkei_ojt.model.entity.Product;
 import com.example.tsu260428_rikkei_ojt.repository.CategoryRepository;
@@ -17,15 +19,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.Set;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
 public class ProductService {
-
-    private static final Set<String> ALLOWED_SORT_FIELDS = Set.of(
-            "productId","productName","unitPrice","stockQuantity","createdAt"
-    );
 
     private final CategoryRepository categoryRepository;
     private final ProductRepository productRepository;
@@ -33,7 +31,8 @@ public class ProductService {
     // Danh sách sản phẩm đang bán (có phân trang & sắp xếp)
     @Transactional(readOnly = true)
     public PageResponse<ProductResponse> getUserProducts(int page, int size, String sortBy, String direction) {
-        Pageable pageable = buildPageable(page, size, sortBy, direction);
+        Sort.Direction sortDirection = "desc".equalsIgnoreCase(direction) ? Sort.Direction.DESC : Sort.Direction.ASC;
+        Pageable pageable = PageRequest.of(page, size, Sort.by(sortDirection, sortBy));
         Page<ProductResponse> result = productRepository.findAllUserProducts(pageable).map(ProductResponse::from);
         return PageResponse.from(result);
     }
@@ -41,7 +40,8 @@ public class ProductService {
     // Xem chi tiết 1 sản phẩm đang bán theo ID
     @Transactional(readOnly = true)
     public ProductResponse getUserProductById(Long productId) {
-        Product product = productRepository.findUserProductById(productId)
+        Product product = productRepository.findById(productId)
+                .filter(p -> !Boolean.TRUE.equals(p.getIsDeleted()) && Boolean.TRUE.equals(p.getCategory().getStatus()))
                 .orElseThrow(() -> new ResourceNotFoundException("Product not found with this Id: " + productId));
         return ProductResponse.from(product);
     }
@@ -50,7 +50,7 @@ public class ProductService {
     @Transactional(readOnly = true)
     public PageResponse<ProductResponse> searchProducts(String keyword, int page, int size) {
         String safeKeyword = keyword == null ? "" : keyword.trim();
-        Pageable pageable = PageRequest.of(Math.max(page, 0), normalizeSize(size), Sort.by(Sort.Direction.DESC, "createdAt"));
+        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
         Page<ProductResponse> result = productRepository.searchUserProducts(safeKeyword, pageable).map(ProductResponse::from);
         return PageResponse.from(result);
     }
@@ -58,9 +58,11 @@ public class ProductService {
     // Lọc sản phẩm theo mã danh mục (chỉ lấy danh mục đang mở status = true)
     @Transactional(readOnly = true)
     public PageResponse<ProductResponse> getProductsByCategory(Long categoryId, int page, int size) {
-        categoryRepository.findByCategoryIdAndStatusTrue(categoryId)
+        categoryRepository.findById(categoryId)
+                .filter(c -> Boolean.TRUE.equals(c.getStatus()))
                 .orElseThrow(() -> new ResourceNotFoundException("Category not found with this Id: " + categoryId));
-        Pageable pageable = PageRequest.of(Math.max(page, 0), normalizeSize(size), Sort.by(Sort.Direction.DESC, "createdAt"));
+
+        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
         Page<ProductResponse> result = productRepository.findUserProductsByCategoryId(categoryId, pageable).map(ProductResponse::from);
         return PageResponse.from(result);
     }
@@ -68,37 +70,99 @@ public class ProductService {
     // Danh sách sản phẩm nổi bật (isFeatured = true)
     @Transactional(readOnly = true)
     public List<ProductResponse> getFeaturedProducts(int limit) {
-        return productRepository.findFeaturedProducts(PageRequest.of(0, normalizeLimit(limit))).stream().map(ProductResponse::from).toList();
+        return productRepository.findFeaturedProducts(PageRequest.of(0, limit)).stream().map(ProductResponse::from).toList();
     }
 
     // Danh sách sản phẩm mới nhất
     @Transactional(readOnly = true)
     public List<ProductResponse> getNewProducts(int limit) {
-        return productRepository.findNewProducts(PageRequest.of(0, normalizeLimit(limit))).stream().map(ProductResponse::from).toList();
+        return productRepository.findNewProducts(PageRequest.of(0, limit)).stream().map(ProductResponse::from).toList();
     }
 
     // Danh sách sản phẩm bán chạy nhất (tính trên các đơn hàng SUCCESS)
     @Transactional(readOnly = true)
     public List<ProductResponse> getBestSellerProducts(int limit) {
-        return productRepository.findBestSellerProducts(
-                OrderStatus.SUCCESS,
-                PageRequest.of(0, normalizeLimit(limit))).stream().map(ProductResponse::from).toList();
+        return productRepository.findBestSellerProducts(OrderStatus.SUCCESS, PageRequest.of(0, limit))
+                .stream().map(ProductResponse::from).toList();
     }
 
-    private Pageable buildPageable(int page, int size, String sortBy, String direction) {
-        String field = (sortBy == null || sortBy.isBlank()) ? "productId" : sortBy.trim();
-        if (!ALLOWED_SORT_FIELDS.contains(field)) throw new BadRequestException("Sort fields not allowed: " + field + ". Allowed: " + ALLOWED_SORT_FIELDS);
+    // Danh sách sản phẩm phía Admin (phân trang & sắp xếp)
+    @Transactional(readOnly = true)
+    public PageResponse<ProductResponse> getProducts(int page, int size, String sortBy, String direction) {
         Sort.Direction sortDirection = "desc".equalsIgnoreCase(direction) ? Sort.Direction.DESC : Sort.Direction.ASC;
-        return PageRequest.of(Math.max(page, 0), normalizeSize(size), Sort.by(sortDirection, field));
+        Pageable pageable = PageRequest.of(page, size, Sort.by(sortDirection, sortBy));
+        Page<ProductResponse> result = productRepository.findAllAdminProducts(pageable).map(ProductResponse::from);
+        return PageResponse.from(result);
     }
 
-    private int normalizeSize(int size) {
-        if (size <= 0) return 10;
-        return Math.min(size, 100);
+    // Chi tiết sản phẩm phía Admin theo ID
+    @Transactional(readOnly = true)
+    public ProductResponse getProductById(Long productId) {
+        Product product = productRepository.findById(productId)
+                .filter(p -> !Boolean.TRUE.equals(p.getIsDeleted()))
+                .orElseThrow(() -> new ResourceNotFoundException("Product not found with this Id: " + productId));
+        return ProductResponse.from(product);
     }
 
-    private int normalizeLimit(int limit) {
-        if (limit <= 0) return 10;
-        return Math.min(limit, 100);
+    // Thêm mới sản phẩm
+    @Transactional
+    public ProductResponse createProduct(ProductRequest request) {
+        String name = request.getProductName().trim();
+        if (productRepository.existsByProductNameIgnoreCase(name)) {
+            throw new DuplicateResourceException("Product name already exists");
+        }
+
+        Category category = categoryRepository.findById(request.getCategoryId())
+                .orElseThrow(() -> new ResourceNotFoundException("Category not found with this Id: " + request.getCategoryId()));
+
+        Product product = Product.builder()
+                .sku(UUID.randomUUID().toString())
+                .productName(name)
+                .description(request.getDescription())
+                .unitPrice(request.getUnitPrice())
+                .stockQuantity(request.getStockQuantity())
+                .image(request.getImage())
+                .category(category)
+                .isFeatured(Boolean.TRUE.equals(request.getIsFeatured()))
+                .isDeleted(false)
+                .build();
+        return ProductResponse.from(productRepository.save(product));
+    }
+
+    // Cập nhật sản phẩm theo ID
+    @Transactional
+    public ProductResponse updateProduct(Long productId, ProductRequest request) {
+        Product product = productRepository.findById(productId)
+                .filter(p -> !Boolean.TRUE.equals(p.getIsDeleted()))
+                .orElseThrow(() -> new ResourceNotFoundException("Product not found with this Id: " + productId));
+
+        String name = request.getProductName().trim();
+        if (productRepository.existsByProductNameIgnoreCaseAndProductIdNot(name, productId)) {
+            throw new DuplicateResourceException("Product name already exists");
+        }
+
+        Category category = categoryRepository.findById(request.getCategoryId())
+                .orElseThrow(() -> new ResourceNotFoundException("Category not found with this Id: " + request.getCategoryId()));
+
+        product.setProductName(name);
+        product.setDescription(request.getDescription());
+        product.setUnitPrice(request.getUnitPrice());
+        product.setStockQuantity(request.getStockQuantity());
+        product.setImage(request.getImage());
+        product.setCategory(category);
+        if (request.getIsFeatured() != null) {
+            product.setIsFeatured(request.getIsFeatured());
+        }
+        return ProductResponse.from(productRepository.save(product));
+    }
+
+    // Xóa mềm sản phẩm (isDeleted = true)
+    @Transactional
+    public void deleteProduct(Long productId) {
+        Product product = productRepository.findById(productId)
+                .filter(p -> !Boolean.TRUE.equals(p.getIsDeleted()))
+                .orElseThrow(() -> new ResourceNotFoundException("Product not found with this Id: " + productId));
+        product.setIsDeleted(true);
+        productRepository.save(product);
     }
 }
