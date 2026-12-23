@@ -1,0 +1,70 @@
+package com.example.tsu260428_rikkei_ojt.controller;
+
+import com.example.tsu260428_rikkei_ojt.model.dto.response.ApiResponse;
+import com.example.tsu260428_rikkei_ojt.model.dto.response.PageResponse;
+import com.example.tsu260428_rikkei_ojt.model.dto.response.UserSummaryResponse;
+import com.example.tsu260428_rikkei_ojt.model.entity.Role;
+import com.example.tsu260428_rikkei_ojt.repository.RoleRepository;
+import com.example.tsu260428_rikkei_ojt.service.UserService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api.myservice.com/v1/admin")
+@RequiredArgsConstructor
+public class AdminUserController {
+
+    private final UserService userService;
+    private final RoleRepository roleRepository;
+
+    // Lay danh sach nguoi dung
+    @GetMapping("/users")
+    public ResponseEntity<ApiResponse<PageResponse<UserSummaryResponse>>>getUsers(
+            @RequestParam(defaultValue="0")int page,
+            @RequestParam(defaultValue="10")int size,
+            @RequestParam(defaultValue="userId")String sortBy,
+            @RequestParam(defaultValue="asc")String direction
+    ){
+        return ResponseEntity.ok(ApiResponse.ok(userService.getUsers(page,size,sortBy,direction)));
+    }
+
+    // Tim kiem nguoi dung theo ten
+    @GetMapping("/users/search")
+    public ResponseEntity<ApiResponse<PageResponse<UserSummaryResponse>>>searchUsers(
+            @RequestParam(defaultValue="")String keyword,
+            @RequestParam(defaultValue="0")int page,
+            @RequestParam(defaultValue="10")int size
+    ){
+        return ResponseEntity.ok(ApiResponse.ok(userService.searchUsers(keyword,page,size)));
+    }
+
+    // Khoa-Mo khoa nguoi dung
+    @PutMapping("/users/{userId:\\d+}")
+    public ResponseEntity<ApiResponse<UserSummaryResponse>> toggleUserStatus(@PathVariable Long userId, Authentication authentication){
+        UserSummaryResponse updated=userService.toggleUserStatus(userId,authentication.getName());
+        String msg=Boolean.TRUE.equals(updated.getStatus())?"The username was unlocked":"The username was locked";
+        return ResponseEntity.ok(ApiResponse.success(200,msg,updated));
+    }
+
+    // Them quyen cho nguoi dung
+    @PostMapping("/users/{userId:\\d+}/role/{roleId:\\d+}")
+    public ResponseEntity<ApiResponse<UserSummaryResponse>>addRoleToUser(@PathVariable Long userId,@PathVariable Long roleId){
+        return ResponseEntity.ok(ApiResponse.success(200, "The role was added to user",userService.addRoleToUser(userId,roleId)));
+    }
+
+    // Xoa quyen cua nguoi dung
+    @DeleteMapping("/users/{userId:\\d+}/role/{roleId:\\d+}")
+    public ResponseEntity<ApiResponse<UserSummaryResponse>>removeRoleFromUser(@PathVariable Long userId,@PathVariable Long roleId){
+        return ResponseEntity.ok(ApiResponse.success(200,"The user's role was removed",userService.removeRoleFromUser(userId,roleId)));
+    }
+
+    // Lay danh sach quyen
+    @GetMapping("/roles")
+    public ResponseEntity<ApiResponse<List<Role>>>getAllRoles(){
+        return ResponseEntity.ok(ApiResponse.ok(roleRepository.findAll()));
+    }
+}
