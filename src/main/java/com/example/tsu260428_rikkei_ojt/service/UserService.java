@@ -105,7 +105,7 @@ public class UserService {
         User user=userRepository.findById(userId).filter(u->!Boolean.TRUE.equals(u.getIsDeleted())).orElseThrow(()->new ResourceNotFoundException("Cannot find this account"));
         if(!passwordEncoder.matches(request.getOldPass(),user.getPassword())) throw new BadRequestException("Old password doesn't match");
         if(!request.getNewPass().equals(request.getConfirmNewPass())) throw new BadRequestException("Confirm password doesn't match");
-        if(!request.getOldPass().equals(request.getNewPass())) throw new BadRequestException("New password have to be different old password");
+        if(request.getOldPass().equals(request.getNewPass())) throw new BadRequestException("New password have to be different old password");
         user.setPassword(passwordEncoder.encode(request.getNewPass()));
         userRepository.save(user);
     }
