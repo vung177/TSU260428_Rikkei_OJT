@@ -23,7 +23,7 @@ public class UpdateAccountRequest {
     private String fullname;
 
     @NotBlank(message="Your phone cannot be empty")
-    @Pattern(regexp="^(0|\\+81)(3|5|7|8|9)[0-9]{8}$",message="Your number isnot correct")
+    @Pattern(regexp="^(0|\\+84)(3|5|7|8|9)[0-9]{8}$",message="Your number isnot correct")
     private String phone;
 
     @NotBlank(message="Your address cannot be empty")
