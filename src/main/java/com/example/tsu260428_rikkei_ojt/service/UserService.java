@@ -83,7 +83,7 @@ public class UserService {
         return UserSummaryResponse.from(user);
     }
 
-    @Transactional(readOnly=true)
+    @Transactional
     public UserSummaryResponse updateAccount(Long userId, UpdateAccountRequest request){
         User user=userRepository.findById(userId).filter(u->!Boolean.TRUE.equals(u.getIsDeleted())).orElseThrow(()->new ResourceNotFoundException("Cannot find this account"));
         String email=request.getEmail().trim();
