@@ -31,7 +31,7 @@ public class SignUpRequest {
     private String password;
 
     @NotBlank(message="Phone number is required")
-    @Pattern(regexp = "^(0|\\+84)(3|5|7|8|9)[0-9]{8}$",message="Invalid phone number")
+    @Pattern(regexp = "^(0|\\+81)(3|5|7|8|9)[0-9]{8}$",message="Invalid phone number")
     private String phone;
 
     @NotBlank(message="Address is required")
