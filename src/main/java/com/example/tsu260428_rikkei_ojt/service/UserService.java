@@ -1,7 +1,10 @@
 package com.example.tsu260428_rikkei_ojt.service;
 
 import com.example.tsu260428_rikkei_ojt.exception.BadRequestException;
+import com.example.tsu260428_rikkei_ojt.exception.DuplicateResourceException;
 import com.example.tsu260428_rikkei_ojt.exception.ResourceNotFoundException;
+import com.example.tsu260428_rikkei_ojt.model.dto.request.ChangePasswordRequest;
+import com.example.tsu260428_rikkei_ojt.model.dto.request.UpdateAccountRequest;
 import com.example.tsu260428_rikkei_ojt.model.dto.response.PageResponse;
 import com.example.tsu260428_rikkei_ojt.model.dto.response.UserSummaryResponse;
 import com.example.tsu260428_rikkei_ojt.model.entity.Role;
@@ -72,5 +75,38 @@ public class UserService {
         if(user.getRoles().size()<=1) throw new BadRequestException("The user has to have at least 1 role, cannot delete the last role "+role.getRoleName());
         user.getRoles().removeIf(r->r.getRoleId().equals(roleId));
         return UserSummaryResponse.from(userRepository.save(user));
+    }
+
+    @Transactional(readOnly=true)
+    public UserSummaryResponse getAccount(Long userId){
+        User user=userRepository.findById(userId).filter(u->!Boolean.TRUE.equals(u.getIsDeleted())).orElseThrow(()->new ResourceNotFoundException("Cannot find this account"));
+        return UserSummaryResponse.from(user);
+    }
+
+    @Transactional(readOnly=true)
+    public UserSummaryResponse updateAccount(Long userId, UpdateAccountRequest request){
+        User user=userRepository.findById(userId).filter(u->!Boolean.TRUE.equals(u.getIsDeleted())).orElseThrow(()->new ResourceNotFoundException("Cannot find this account"));
+        String email=request.getEmail().trim();
+        String phone=request.getPhone().trim();
+
+        if(userRepository.existsByEmailAndUserIdNot(email,userId))throw new DuplicateResourceException("Email or Phone number already exists"+email);
+        if(userRepository.existsByPhoneAndUserIdNot(phone,userId))throw new DuplicateResourceException("Phone number already exists"+phone);
+        user.setEmail(email);
+        user.setFullname(request.getFullname().trim());
+        user.setPhone(phone);
+        user.setAddress(request.getAddress().trim());
+        user.setAvatar(request.getAvatar());
+        return UserSummaryResponse.from(userRepository.save(user));
+
+    }
+
+    @Transactional
+    public void changePassword(Long userId, ChangePasswordRequest request){
+        User user=userRepository.findById(userId).filter(u->!Boolean.TRUE.equals(u.getIsDeleted())).orElseThrow(()->new ResourceNotFoundException("Cannot find this account"));
+        if(!passwordEncoder.matches(request.getOldPass(),user.getPassword())) throw new BadRequestException("Old password doesn't match");
+        if(!request.getNewPass().equals(request.getConfirmNewPass())) throw new BadRequestException("Confirm password doesn't match");
+        if(!request.getOldPass().equals(request.getNewPass())) throw new BadRequestException("New password have to be different old password");
+        user.setPassword(passwordEncoder.encode(request.getNewPass()));
+        userRepository.save(user);
     }
 }
