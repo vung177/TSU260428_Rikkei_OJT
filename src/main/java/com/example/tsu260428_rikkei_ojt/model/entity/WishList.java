@@ -7,11 +7,7 @@ import org.hibernate.annotations.CreationTimestamp;
 import java.time.LocalDateTime;
 
 @Entity
-@Getter
-@Setter
-@AllArgsConstructor
-@NoArgsConstructor
-@Builder
+@Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
 @Table(
         name = "wish_list",
         uniqueConstraints = @UniqueConstraint(name = "uq_wishlist_user_prod",columnNames = {"user_id","product_id"})

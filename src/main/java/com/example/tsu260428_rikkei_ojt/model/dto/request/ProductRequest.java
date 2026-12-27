@@ -5,11 +5,7 @@ import lombok.*;
 
 import java.math.BigDecimal;
 
-@Getter
-@Setter
-@NoArgsConstructor
-@AllArgsConstructor
-@Builder
+@Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
 public class ProductRequest {
     @NotBlank(message="Product name cannot be empty")
     @Size(max=100,message="Product name is about 100 characters")

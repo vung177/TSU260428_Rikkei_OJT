@@ -10,8 +10,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import java.util.Collection;
 import java.util.stream.Collectors;
 
-@Getter
-@AllArgsConstructor
+@Getter @AllArgsConstructor
 public class UserDetailsImpl implements UserDetails {
     private final Long userId;
     private final String username;

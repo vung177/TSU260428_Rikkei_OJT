@@ -3,11 +3,7 @@ package com.example.tsu260428_rikkei_ojt.model.dto.response;
 import com.example.tsu260428_rikkei_ojt.model.entity.Category;
 import lombok.*;
 
-@Getter
-@Setter
-@NoArgsConstructor
-@AllArgsConstructor
-@Builder
+@Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
 public class CategoryResponse {
     private Long categoryId;
     private String categoryName;

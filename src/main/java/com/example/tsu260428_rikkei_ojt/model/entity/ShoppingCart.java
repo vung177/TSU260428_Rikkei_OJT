@@ -4,11 +4,7 @@ import jakarta.persistence.*;
 import lombok.*;
 
 @Entity
-@Setter
-@Getter
-@Builder
-@AllArgsConstructor
-@NoArgsConstructor
+@Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
 @Table(
         name="shopping_cart",
         uniqueConstraints=@UniqueConstraint(name="uq_cart_user_prod",columnNames={"user_id","product_id"})

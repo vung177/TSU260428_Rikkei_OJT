@@ -6,11 +6,7 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.*;
 
-@Getter
-@Setter
-@NoArgsConstructor
-@AllArgsConstructor
-@Builder
+@Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
 public class SignUpRequest {
     @NotBlank(message="Username cannot be empty")
     @Size(min=6,max=100,message="Username must be between 6 to 100 characters")

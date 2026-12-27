@@ -5,11 +5,7 @@ import org.springframework.data.domain.Page;
 
 import java.util.List;
 
-@Getter
-@Setter
-@NoArgsConstructor
-@AllArgsConstructor
-@Builder
+@Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
 public class PageResponse<T> {
     private List<T> content;
     private int page;
