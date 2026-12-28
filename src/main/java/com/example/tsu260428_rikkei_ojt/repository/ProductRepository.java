@@ -5,6 +5,7 @@ import com.example.tsu260428_rikkei_ojt.model.entity.Product;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -66,4 +67,8 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
             order by sum(od.orderQuantity) desc
             """)
             List<Product> findBestSellerProducts(@Param("status") OrderStatus status, Pageable pageable);
+
+    @Modifying
+    @Query("update Product p set p.stockQuantity=p.stockQuantity-:qty "+"where p.productId=:id and p.stockQuantity>=qty")
+    int decreaseStock(@Param("id")Long id,@Param("qty")int qty);
 }

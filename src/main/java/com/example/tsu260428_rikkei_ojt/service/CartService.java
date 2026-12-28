@@ -121,8 +121,11 @@ public class CartService {
         Order savedOrder=orderRepository.save(order);
         for(ShoppingCart item:cartItems){
             Product product=item.getProduct();
-            product.setStockQuantity(product.getStockQuantity()-item.getOrderQuantity());
-            productRepository.save(product);
+//            product.setStockQuantity(product.getStockQuantity()-item.getOrderQuantity());
+//            productRepository.save(product);
+            if(productRepository.decreaseStock(product.getProductId(),item.getOrderQuantity())==0){
+                throw new BadRequestException("Not enough stock for "+product.getProductName()+" (left: "+product.getStockQuantity()+")");
+            }
             OrderDetail detail=OrderDetail.builder()
                     .id(new OrderDetailId(savedOrder.getOrderId(),product.getProductId()))
                     .order(savedOrder)
