@@ -56,7 +56,7 @@ public class UserProductController {
     }
 
     // Danh sách sản phẩm theo danh mục
-    @GetMapping("/categories/{categoryId:\\d+}")
+    @GetMapping("/categories/{categoryId}")
     public ResponseEntity<ApiResponse<PageResponse<ProductResponse>>> getProductsByCategory(
             @PathVariable Long categoryId,
             @RequestParam(defaultValue = "0") int page,
@@ -66,7 +66,7 @@ public class UserProductController {
     }
 
     // Chi tiết thông tin sản phẩm theo id
-    @GetMapping("/{productId:\\d+}")
+    @GetMapping("/{productId}")
     public ResponseEntity<ApiResponse<ProductResponse>> getProductById(@PathVariable Long productId) {
         return ResponseEntity.ok(ApiResponse.ok(productService.getUserProductById(productId)));
     }

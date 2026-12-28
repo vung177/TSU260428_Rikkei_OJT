@@ -43,7 +43,7 @@ public class AdminUserController {
     }
 
     // Khoa-Mo khoa nguoi dung
-    @PutMapping("/users/{userId:\\d+}")
+    @PutMapping("/users/{userId}")
     public ResponseEntity<ApiResponse<UserSummaryResponse>> toggleUserStatus(@PathVariable Long userId, Authentication authentication){
         UserSummaryResponse updated=userService.toggleUserStatus(userId,authentication.getName());
         String msg=Boolean.TRUE.equals(updated.getStatus())?"The username was unlocked":"The username was locked";
@@ -51,13 +51,13 @@ public class AdminUserController {
     }
 
     // Them quyen cho nguoi dung
-    @PostMapping("/users/{userId:\\d+}/role/{roleId:\\d+}")
+    @PostMapping("/users/{userId}/role/{roleId}")
     public ResponseEntity<ApiResponse<UserSummaryResponse>>addRoleToUser(@PathVariable Long userId,@PathVariable Long roleId){
         return ResponseEntity.ok(ApiResponse.success(200, "The role was added to user",userService.addRoleToUser(userId,roleId)));
     }
 
     // Xoa quyen cua nguoi dung
-    @DeleteMapping("/users/{userId:\\d+}/role/{roleId:\\d+}")
+    @DeleteMapping("/users/{userId}/role/{roleId}")
     public ResponseEntity<ApiResponse<UserSummaryResponse>>removeRoleFromUser(@PathVariable Long userId,@PathVariable Long roleId){
         return ResponseEntity.ok(ApiResponse.success(200,"The user's role was removed",userService.removeRoleFromUser(userId,roleId)));
     }

@@ -37,14 +37,14 @@ public class UserCartController {
     }
 
     // Thay doi so luong dat hang
-    @PutMapping("/items/{cartItemId:\\d+}")
+    @PutMapping("/items/{cartItemId}")
     public ResponseEntity<ApiResponse<CartItemResponse>>updateCartItemQuantity(@AuthenticationPrincipal UserDetailsImpl currentUser, @PathVariable Long cartItemId, @Valid @RequestBody UpdateCartItemRequest request){
         CartItemResponse updated=cartService.updateCartItemQuantity(currentUser.getUserId(),cartItemId,request);
         return ResponseEntity.ok(ApiResponse.success(200,"Product updated successfully",updated));
     }
 
     // Xoa san pham trong gio hang
-    @DeleteMapping("/items/{cartItemId:\\d+}")
+    @DeleteMapping("/items/{cartItemId}")
     public ResponseEntity<ApiResponse<Void>>removeCartItem(@AuthenticationPrincipal UserDetailsImpl currentUser, @PathVariable Long cartItemId){
         cartService.removeCartItem(currentUser.getUserId(),cartItemId);
         return ResponseEntity.ok(ApiResponse.success(200,"Product deleted successfully",null));

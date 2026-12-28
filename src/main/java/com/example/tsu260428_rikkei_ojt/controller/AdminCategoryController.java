@@ -28,7 +28,7 @@ public class AdminCategoryController {
 
     }
     // Danh muc theo Id
-    @GetMapping("/{categoryId:\\d+}")
+    @GetMapping("/{categoryId}")
     public ResponseEntity<ApiResponse<CategoryResponse>>getCategoryById(@PathVariable Long categoryId){
         return ResponseEntity.ok(ApiResponse.ok(categoryService.getCategoryById(categoryId)));
     }
@@ -40,13 +40,13 @@ public class AdminCategoryController {
     }
 
     // Chinh sua danh muc
-    @PutMapping("/{categoryId:\\d+}")
+    @PutMapping("/{categoryId}")
     public ResponseEntity<ApiResponse<CategoryResponse>> updateCategory(@PathVariable Long categoryId, @Valid @RequestBody CategoryRequest request) {
         return ResponseEntity.ok(ApiResponse.success(200,"Category updated successfully",categoryService.updateCategory(categoryId,request)));
     }
 
     // Xoa danh muc (xoa mem)
-    @DeleteMapping("/{categoryId:\\d+}")
+    @DeleteMapping("/{categoryId}")
     public ResponseEntity<ApiResponse<Void>> deleteCategory(@PathVariable Long categoryId){
         categoryService.deleteCategory(categoryId);
         return ResponseEntity.ok(ApiResponse.success(200,"Category deleted successfully",null));

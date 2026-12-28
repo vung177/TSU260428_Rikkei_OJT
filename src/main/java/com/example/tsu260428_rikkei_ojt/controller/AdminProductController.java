@@ -27,7 +27,7 @@ public class AdminProductController {
         return ResponseEntity.ok(ApiResponse.ok(productService.getProducts(page,size,sortBy,direction)));
     }
 
-    @GetMapping("/{productId:\\d+}")
+    @GetMapping("/{productId}")
     public ResponseEntity<ApiResponse<ProductResponse>> getProductById(@PathVariable Long productId){
         return ResponseEntity.ok(ApiResponse.ok(productService.getProductById(productId)));
     }
@@ -38,12 +38,12 @@ public class AdminProductController {
         return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success(201,"Create product successful",created));
     }
 
-    @PutMapping("/{productId:\\d+}")
+    @PutMapping("/{productId}")
     public ResponseEntity<ApiResponse<ProductResponse>>updatedProduct(@PathVariable Long productId,@Valid @RequestBody ProductRequest request){
         return ResponseEntity.ok(ApiResponse.success(200,"Update product successful",productService.updateProduct(productId,request)));
     }
 
-    @DeleteMapping("/{productId:\\d+}")
+    @DeleteMapping("/{productId}")
     public ResponseEntity<ApiResponse<ProductResponse>>deleteProduct(@PathVariable Long productId){
         productService.deleteProduct(productId);
         return ResponseEntity.ok(ApiResponse.success(200,"Deleted product successful",null));
