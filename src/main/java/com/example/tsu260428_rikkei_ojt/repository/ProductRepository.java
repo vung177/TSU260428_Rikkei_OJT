@@ -69,6 +69,6 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
             List<Product> findBestSellerProducts(@Param("status") OrderStatus status, Pageable pageable);
 
     @Modifying
-    @Query("update Product p set p.stockQuantity=p.stockQuantity-:qty "+"where p.productId=:id and p.stockQuantity>=qty")
+    @Query("update Product p set p.stockQuantity=p.stockQuantity-:qty where p.productId=:id and p.stockQuantity>=:qty")
     int decreaseStock(@Param("id")Long id,@Param("qty")int qty);
 }
