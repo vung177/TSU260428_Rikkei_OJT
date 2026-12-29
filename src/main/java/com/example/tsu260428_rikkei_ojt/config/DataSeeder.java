@@ -7,6 +7,7 @@ import com.example.tsu260428_rikkei_ojt.repository.RoleRepository;
 import com.example.tsu260428_rikkei_ojt.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
@@ -21,6 +22,10 @@ public class DataSeeder implements CommandLineRunner {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 
+    // Đưa mật khẩu ra biến môi trường
+    @Value("${app.admin.password}")
+    private String adminPassword;
+
     @Override
     public void run(String... args) {
         // Default
@@ -30,7 +35,7 @@ public class DataSeeder implements CommandLineRunner {
                 log.info("Seeded role: {}",roleName);
             }
         }
-        // Admin (admin01/123456)
+        // Admin (admin01)
         if(!userRepository.existsByUsername("admin01")){
             Role adminRole = roleRepository.findByRoleName(RoleName.ROLE_ADMIN)
                     .orElseThrow(()->new IllegalStateException("ROLE_ADMIN not found"));
@@ -38,7 +43,7 @@ public class DataSeeder implements CommandLineRunner {
                     .username("admin01")
                     .email("admin@myservice.com")
                     .fullname("System Admin")
-                    .password(passwordEncoder.encode("123456"))
+                    .password(passwordEncoder.encode(adminPassword))
                     .phone("09012345678")
                     .address("Tokyo, Japan")
                     .status(true)
@@ -47,7 +52,7 @@ public class DataSeeder implements CommandLineRunner {
                     .build();
 
             userRepository.save(admin);
-            log.info("Seeded default admin account: admin01/123456");
+            log.info("Seeded default admin account: admin01");
         }
 
     }

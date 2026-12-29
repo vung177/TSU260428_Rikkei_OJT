@@ -5,6 +5,7 @@ import com.example.tsu260428_rikkei_ojt.exception.DuplicateResourceException;
 import com.example.tsu260428_rikkei_ojt.exception.ForbiddenException;
 import com.example.tsu260428_rikkei_ojt.exception.ResourceNotFoundException;
 import com.example.tsu260428_rikkei_ojt.model.dto.response.ApiResponse;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
@@ -20,6 +21,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 @RestControllerAdvice
+@Slf4j
 public class GlobalExceptionHandler {
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ApiResponse<Void>> handleValidation(MethodArgumentNotValidException ex){
@@ -69,7 +71,8 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler({Exception.class})
     public ResponseEntity<ApiResponse<Void>> handleGeneral(Exception ex){
+        log.error("Unexpected error", ex); // Ghi vào log nhật ký
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(ApiResponse.error(500,"Systems fault: "+ex.getMessage(),null));
+                .body(ApiResponse.error(500,"Something went wrong, please try again later",null));
     }
 }
