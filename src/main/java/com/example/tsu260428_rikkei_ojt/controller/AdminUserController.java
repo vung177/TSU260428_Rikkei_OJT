@@ -58,8 +58,8 @@ public class AdminUserController {
 
     // Xoa quyen cua nguoi dung
     @DeleteMapping("/users/{userId}/role/{roleId}")
-    public ResponseEntity<ApiResponse<UserSummaryResponse>>removeRoleFromUser(@PathVariable Long userId,@PathVariable Long roleId){
-        return ResponseEntity.ok(ApiResponse.success(200,"The user's role was removed",userService.removeRoleFromUser(userId,roleId)));
+    public ResponseEntity<ApiResponse<UserSummaryResponse>>removeRoleFromUser(@PathVariable Long userId,@PathVariable Long roleId,Authentication authentication){
+        return ResponseEntity.ok(ApiResponse.success(200,"The user's role was removed",userService.removeRoleFromUser(userId,roleId,authentication.getName())));
     }
 
     // Lay danh sach quyen

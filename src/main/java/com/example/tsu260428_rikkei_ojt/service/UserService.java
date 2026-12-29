@@ -66,13 +66,18 @@ public class UserService {
     }
 
     @Transactional
-    public UserSummaryResponse removeRoleFromUser(Long userId,Long roleId){
+    public UserSummaryResponse removeRoleFromUser(Long userId,Long roleId,String currentAdminUsername){
         User user=userRepository.findById(userId)
                 .filter(u->!Boolean.TRUE.equals(u.getIsDeleted())).orElseThrow(()->new ResourceNotFoundException("Cannot find username with this Id: "+userId));
         Role role=roleRepository.findById(roleId).orElseThrow(()->new ResourceNotFoundException("Cantnot find role with this Id: "+roleId));
         boolean hasRole=user.getRoles().stream().anyMatch(r->r.getRoleId().equals(roleId));
         if(!hasRole) throw new BadRequestException("The user has no role "+role.getRoleName());
         if(user.getRoles().size()<=1) throw new BadRequestException("The user has to have at least 1 role, cannot delete the last role "+role.getRoleName());
+
+        // Chặn admin tự gỡ role của mình
+        if (user.getUsername().equalsIgnoreCase(currentAdminUsername)) {
+            throw new BadRequestException("Cannot remove role from your own account");
+        }
         user.getRoles().removeIf(r->r.getRoleId().equals(roleId));
         return UserSummaryResponse.from(userRepository.save(user));
     }
