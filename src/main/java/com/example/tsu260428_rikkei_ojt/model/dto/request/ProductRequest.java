@@ -5,6 +5,7 @@ import lombok.*;
 
 import java.math.BigDecimal;
 
+// Dữ liệu đầu vào khi Admin thêm mới hoặc chỉnh sửa thông tin sản phẩm
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
 public class ProductRequest {
     @NotBlank(message="Product name cannot be empty")

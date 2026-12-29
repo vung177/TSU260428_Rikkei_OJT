@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+// Các API quản lý tài khoản người dùng và phân quyền dành cho ROLE_ADMIN
 @RestController
 @RequestMapping("/api.myservice.com/v1/admin")
 @RequiredArgsConstructor

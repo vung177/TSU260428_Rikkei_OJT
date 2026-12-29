@@ -4,6 +4,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.*;
 
+// Dữ liệu đầu vào khi Admin tạo mới hoặc cập nhật danh mục
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
 public class CategoryRequest {
     @NotBlank(message="Category name cannot be blank")

@@ -5,8 +5,8 @@ import lombok.*;
 
 import java.math.BigDecimal;
 
+// Thông tin chi tiết 1 dòng sản phẩm trong giỏ hàng trả về cho người dùng
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
-
 public class CartItemResponse {
     private Long cartItemId;
     private Long productId;
@@ -17,6 +17,7 @@ public class CartItemResponse {
     private BigDecimal lineTotal;
     private Integer stockQuantity;
 
+    // Chuyển từ thực thể ShoppingCart sang DTO và tính thành tiền từng món (đơn giá * số lượng)
     public static CartItemResponse from(ShoppingCart cart) {
         BigDecimal price=cart.getProduct().getUnitPrice();
         BigDecimal total=price.multiply(BigDecimal.valueOf(cart.getOrderQuantity()));

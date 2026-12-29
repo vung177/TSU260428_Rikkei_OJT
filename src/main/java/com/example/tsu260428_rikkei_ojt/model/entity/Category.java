@@ -3,6 +3,7 @@ package com.example.tsu260428_rikkei_ojt.model.entity;
 import jakarta.persistence.*;
 import lombok.*;
 
+// Thực thể ánh xạ bảng categories (danh mục phân loại sản phẩm)
 @Entity
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
 @Table(name = "categories")

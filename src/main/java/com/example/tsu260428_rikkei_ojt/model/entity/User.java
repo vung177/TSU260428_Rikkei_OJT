@@ -10,6 +10,7 @@ import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
 
+// Thực thể ánh xạ bảng users và liên kết nhiều-nhiều với bảng roles qua bảng trung gian user_role
 @Entity
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
 @Table(name = "users")
@@ -52,6 +53,7 @@ public class User {
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
+    // Lưu thời điểm đổi mật khẩu gần nhất để vô hiệu hóa các JWT token cũ
     @Column(name="password_changed_at")
     private Instant passwordChangedAt;
 

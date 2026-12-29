@@ -25,6 +25,7 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Set;
 
+// Xử lý nghiệp vụ đăng ký tài khoản mới và xác thực đăng nhập cấp JWT
 @Service
 @RequiredArgsConstructor
 public class AuthService {

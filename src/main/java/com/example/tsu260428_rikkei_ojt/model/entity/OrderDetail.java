@@ -5,6 +5,7 @@ import lombok.*;
 
 import java.math.BigDecimal;
 
+// Thực thể ánh xạ bảng order_details (lưu từng món hàng và đơn giá tại thời điểm đặt đơn)
 @Entity
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
 @Table(name = "order_details")

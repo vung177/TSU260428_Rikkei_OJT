@@ -16,6 +16,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
+// Cấu hình bảo mật trung tâm: mã hóa mật khẩu, phân quyền đường dẫn và gắn bộ lọc JWT
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity

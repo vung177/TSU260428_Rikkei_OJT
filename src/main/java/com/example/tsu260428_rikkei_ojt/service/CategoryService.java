@@ -17,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
+// Xử lý nghiệp vụ bảng danh mục sản phẩm cho cả phía khách xem và Admin quản trị
 @Service
 @RequiredArgsConstructor
 public class CategoryService {

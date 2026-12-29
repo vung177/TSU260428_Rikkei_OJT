@@ -6,10 +6,12 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.*;
 
+// Dữ liệu đầu vào và các điều kiện kiểm tra khi đăng ký tài khoản mới
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
 public class SignUpRequest {
     @NotBlank(message="Username cannot be empty")
     @Size(min=6,max=100,message="Username must be between 6 to 100 characters")
+    // Chỉ cho phép chữ cái và chữ số viết liền, không chứa dấu cách hay ký tự đặc biệt
     @Pattern(regexp = "^[a-zA-Z0-9]+$",message="Username cannot contains special characters or spaces")
     private String username;
 

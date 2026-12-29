@@ -8,6 +8,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
+// Thông tin tổng hợp của một đơn hàng kèm danh sách các món đã đặt
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
 public class OrderResponse {
     private Long orderId;

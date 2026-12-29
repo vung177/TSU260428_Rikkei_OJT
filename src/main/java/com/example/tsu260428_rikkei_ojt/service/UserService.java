@@ -23,6 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 
+// Xử lý nghiệp vụ bảng người dùng (gồm cả Admin quản lý user/quyền và User tự quản lý hồ sơ)
 @Service
 @RequiredArgsConstructor
 public class UserService {

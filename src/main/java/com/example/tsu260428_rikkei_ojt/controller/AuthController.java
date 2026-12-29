@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+// Các API đăng ký và đăng nhập tài khoản (mở tự do permitAll)
 @RestController
 @RequestMapping("/api.myservice.com/v1/auth")
 @RequiredArgsConstructor

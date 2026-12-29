@@ -14,6 +14,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.Set;
 
+// Chạy tự động khi khởi động ứng dụng để tạo dữ liệu quyền và tài khoản Admin gốc
 @Slf4j
 @Component
 @RequiredArgsConstructor

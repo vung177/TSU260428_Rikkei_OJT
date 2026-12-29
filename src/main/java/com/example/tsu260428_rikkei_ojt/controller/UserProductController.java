@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+// Các API tra cứu, tìm kiếm và xem chi tiết sản phẩm đang bán (mở tự do permitAll)
 @RestController
 @RequestMapping("/api.myservice.com/v1/products")
 @RequiredArgsConstructor

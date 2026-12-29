@@ -23,6 +23,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+// Xử lý toàn bộ nghiệp vụ giỏ hàng và giao dịch đặt hàng (checkout) của người dùng
 @Service @RequiredArgsConstructor
 public class CartService {
     private final ShoppingCartRepository shoppingCartRepository;

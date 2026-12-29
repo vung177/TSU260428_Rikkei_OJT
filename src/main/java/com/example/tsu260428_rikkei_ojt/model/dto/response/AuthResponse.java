@@ -4,6 +4,7 @@ import lombok.*;
 
 import java.util.List;
 
+// Dữ liệu trả về sau khi đăng nhập thành công (gồm JWT accessToken và thông tin tài khoản)
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
 public class AuthResponse {
     private String accessToken;

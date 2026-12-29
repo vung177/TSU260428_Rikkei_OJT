@@ -11,6 +11,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+// Các API quản lý danh mục sản phẩm dành cho quyền ROLE_ADMIN
 @RestController
 @RequestMapping("/api.myservice.com/v1/admin/categories")
 @RequiredArgsConstructor

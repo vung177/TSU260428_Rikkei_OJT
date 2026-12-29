@@ -5,6 +5,7 @@ import lombok.*;
 
 import java.math.BigDecimal;
 
+// Chi tiết từng sản phẩm bên trong một đơn hàng (sử dụng tên và đơn giá đã chốt lúc mua)
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
 public class OrderDetailResponse {
     private Long productId;

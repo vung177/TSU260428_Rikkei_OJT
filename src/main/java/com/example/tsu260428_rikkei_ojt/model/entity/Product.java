@@ -9,6 +9,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
+// Thực thể ánh xạ bảng products (thông tin sản phẩm, giá bán và số lượng tồn kho)
 @Entity
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
 @Table(name = "products")
@@ -57,6 +58,7 @@ public class Product {
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
+    // Tự động sinh mã SKU dạng UUID trước khi lưu mới nếu chưa được gán
     @PrePersist
     public void prePersist() {
         if(this.sku==null||this.sku.isBlank()) this.sku = UUID.randomUUID().toString();

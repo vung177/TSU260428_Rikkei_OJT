@@ -17,6 +17,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 import java.time.Instant;
 
+// Bộ lọc chạy đầu mỗi request để kiểm tra JWT token trên header và gắn thông tin đăng nhập
 @Component
 @RequiredArgsConstructor
 public class JwtAuthFilter extends OncePerRequestFilter {

@@ -8,6 +8,7 @@ import lombok.*;
 import java.time.LocalDateTime;
 import java.util.List;
 
+// Thông tin tài khoản người dùng trả về qua API (ẩn mật khẩu để đảm bảo bảo mật)
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
 public class UserSummaryResponse {
     private Long userId;

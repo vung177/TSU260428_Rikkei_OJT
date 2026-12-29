@@ -6,6 +6,7 @@ import lombok.*;
 
 import java.io.Serializable;
 
+// Khóa chính phức hợp gồm cặp (orderId, productId) dùng cho bảng order_details
 @Embeddable
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @EqualsAndHashCode
 public class OrderDetailId implements Serializable {

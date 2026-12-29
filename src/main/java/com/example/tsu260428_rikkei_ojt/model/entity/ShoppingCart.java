@@ -3,6 +3,7 @@ package com.example.tsu260428_rikkei_ojt.model.entity;
 import jakarta.persistence.*;
 import lombok.*;
 
+// Thực thể ánh xạ bảng shopping_cart (mỗi cặp user_id và product_id là duy nhất trong giỏ)
 @Entity
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
 @Table(

@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+// Các API quản lý giỏ hàng và đặt hàng (checkout) dành cho khách hàng ROLE_USER
 @RestController
 @RequestMapping("/api.myservice.com/v1/user/cart")
 @RequiredArgsConstructor

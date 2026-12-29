@@ -7,6 +7,7 @@ import lombok.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+// Thông tin sản phẩm trả về cho client (lấy kèm tên danh mục và ẩn cờ xóa mềm isDeleted)
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
 public class ProductResponse {
     private Long productId;

@@ -3,6 +3,7 @@ package com.example.tsu260428_rikkei_ojt.model.entity;
 import jakarta.persistence.*;
 import lombok.*;
 
+// Thực thể ánh xạ bảng addresses (sổ địa chỉ nhận hàng của người dùng)
 @Entity
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
 @Table(name = "addresses")

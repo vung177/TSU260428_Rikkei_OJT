@@ -12,6 +12,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+// Các API xem, cập nhật thông tin cá nhân và đổi mật khẩu của người dùng đang đăng nhập
 @RestController
 @RequestMapping("/api.myservice.com/v1/user/account")
 @RequiredArgsConstructor

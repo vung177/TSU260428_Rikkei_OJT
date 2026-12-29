@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+// Thực thể ánh xạ bảng orders (thông tin tổng quát của đơn đặt hàng)
 @Entity
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
 @Table(name = "orders")
@@ -57,6 +58,7 @@ public class Order {
     @OneToMany(mappedBy = "order",cascade = CascadeType.ALL,orphanRemoval = true)
     private List<OrderDetail> orderDetails = new ArrayList<>();
 
+    // Tự động gán mã vận đơn UUID và ngày nhận hàng dự kiến (+4 ngày) nếu chưa có trước khi lưu
     @PrePersist
     public void prePersist() {
         if(this.serialNumber==null||this.serialNumber.isBlank()) this.serialNumber= UUID.randomUUID().toString();

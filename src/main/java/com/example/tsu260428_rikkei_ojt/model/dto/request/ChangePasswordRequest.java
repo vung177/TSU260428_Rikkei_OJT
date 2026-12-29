@@ -4,6 +4,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.*;
 
+// Dữ liệu đầu vào khi người dùng đổi mật khẩu tài khoản cá nhân
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
 public class ChangePasswordRequest {
     @NotBlank(message="Old password cannot be empty")

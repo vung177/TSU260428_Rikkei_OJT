@@ -9,6 +9,7 @@ import org.springframework.data.repository.query.Param;
 import java.util.List;
 import java.util.Optional;
 
+// Giao tiếp DB cho bảng giỏ hàng (shopping_cart) của người dùng
 public interface ShoppingCartRepository extends JpaRepository<ShoppingCart, Long> {
     // Lấy toàn bộ giỏ hàng của user kèm sẵn thông tin sản phẩm và danh mục
     @Query("""

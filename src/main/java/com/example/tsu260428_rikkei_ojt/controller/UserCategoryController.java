@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+// API xem danh sách danh mục đang mở bán dành cho khách hàng (mở tự do permitAll)
 @RestController
 @RequestMapping("/api.myservice.com/v1/categories")
 @RequiredArgsConstructor

@@ -21,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.UUID;
 
+// Xử lý nghiệp vụ bảng sản phẩm cho cả phía khách hàng tra cứu và Admin quản trị
 @Service
 @RequiredArgsConstructor
 public class ProductService {

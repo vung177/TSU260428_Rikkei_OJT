@@ -17,6 +17,7 @@ import java.time.Instant;
 import java.util.Date;
 import java.util.List;
 
+// Công cụ tạo mới, giải mã và kiểm tra tính hợp lệ của chuỗi JWT token
 @Slf4j
 @Component
 public class JwtProvider {

@@ -11,6 +11,7 @@ import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 
+// Giao tiếp DB và các truy vấn tìm kiếm, thống kê, trừ kho cho bảng sản phẩm (products)
 public interface ProductRepository extends JpaRepository<Product, Long> {
     boolean existsByProductNameIgnoreCase(String productName);
     boolean existsByProductNameIgnoreCaseAndProductIdNot(String productName,Long productId);

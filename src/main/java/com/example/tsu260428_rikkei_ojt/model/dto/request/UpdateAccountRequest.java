@@ -6,8 +6,8 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.*;
 
+// Dữ liệu đầu vào khi người dùng tự cập nhật thông tin cá nhân (không cho sửa username và mật khẩu)
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
-
 public class UpdateAccountRequest {
     @NotBlank(message="Email cannot be empty")
     @Email(message="Email is not correct")

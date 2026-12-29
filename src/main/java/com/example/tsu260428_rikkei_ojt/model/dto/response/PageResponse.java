@@ -5,6 +5,7 @@ import org.springframework.data.domain.Page;
 
 import java.util.List;
 
+// Khung dữ liệu trả về dùng chung cho các API danh sách có phân trang
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
 public class PageResponse<T> {
     private List<T> content;
