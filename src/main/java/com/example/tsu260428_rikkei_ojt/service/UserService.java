@@ -42,7 +42,7 @@ public class UserService {
     public PageResponse<UserSummaryResponse>searchUsers(String keyword,int page,int size){
         String safeKeyword=keyword==null?"":keyword.trim();
         Pageable pageable=PageRequest.of(page,size,Sort.by(Sort.Direction.ASC,"userId"));
-        Page<UserSummaryResponse>result=userRepository.findAllByFullnameContainingIgnoreCase(safeKeyword,pageable).map(UserSummaryResponse::from);
+        Page<UserSummaryResponse>result=userRepository.findAllByIsDeletedFalseAndFullnameContainingIgnoreCase(safeKeyword,pageable).map(UserSummaryResponse::from);
         return PageResponse.from(result);
     }
 
