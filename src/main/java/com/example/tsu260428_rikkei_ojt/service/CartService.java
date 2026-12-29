@@ -108,10 +108,10 @@ public class CartService {
         }
 
         // Nếu khách để trống thông tin người nhận thì lấy mặc định từ hồ sơ tài khoản
-        String receiveName=(request!=null&&StringUtils.hasText(request.getReceiveName())) ? request.getReceiveName().trim() : user.getFullname();
-        String receiveAddress=(request!=null&&StringUtils.hasText(request.getReceiveAddress())) ? request.getReceiveAddress().trim() : user.getAddress();
-        String receivePhone=(request!=null&&StringUtils.hasText(request.getReceivePhone())) ?request.getReceivePhone().trim() : user.getPhone();
-        String note=request!=null ?request.getNote():null;
+        String receiveName=(request!=null && StringUtils.hasText(request.getReceiveName())) ? request.getReceiveName().trim() : user.getFullname();
+        String receiveAddress=(request!=null && StringUtils.hasText(request.getReceiveAddress())) ? request.getReceiveAddress().trim() : user.getAddress();
+        String receivePhone=(request!=null && StringUtils.hasText(request.getReceivePhone())) ?request.getReceivePhone().trim() : user.getPhone();
+        String note=request!=null ? request.getNote():null;
 
         Order order= Order.builder()
                 .serialNumber(UUID.randomUUID().toString())
