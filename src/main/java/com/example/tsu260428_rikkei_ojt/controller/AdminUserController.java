@@ -50,6 +50,13 @@ public class AdminUserController {
         return ResponseEntity.ok(ApiResponse.success(200,msg,updated));
     }
 
+    // Xoa mem nguoi dung
+    @DeleteMapping("/users/{userId}")
+    public ResponseEntity<ApiResponse<Void>>deleteUser(@PathVariable Long userId, Authentication authentication){
+        userService.deleteUser(userId,authentication.getName());
+        return ResponseEntity.ok(ApiResponse.success(200,"User deleted successfully",null));
+    }
+
     // Them quyen cho nguoi dung
     @PostMapping("/users/{userId}/role/{roleId}")
     public ResponseEntity<ApiResponse<UserSummaryResponse>>addRoleToUser(@PathVariable Long userId,@PathVariable Long roleId){

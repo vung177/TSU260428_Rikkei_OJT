@@ -15,6 +15,7 @@ import org.springframework.util.StringUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.time.Instant;
 
 @Component
 @RequiredArgsConstructor
@@ -33,8 +34,11 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
         if(StringUtils.hasText(token)&&jwtProvider.validateToken(token)){
             String username = jwtProvider.getUsernameFromToken(token);
-            UserDetails userDetails = userDetailsService.loadUserByUsername(username);
-            if(userDetails.isEnabled()&&userDetails.isAccountNonLocked()){
+            UserDetailsImpl userDetails = (UserDetailsImpl)userDetailsService.loadUserByUsername(username);
+            Instant changedAt=userDetails.getPasswordChangedAt();
+            boolean tokenStillGood=changedAt==null||!jwtProvider.getIssuedAt(token).isBefore(changedAt);
+
+            if(userDetails.isEnabled()&&userDetails.isAccountNonLocked()&&tokenStillGood){
                 UsernamePasswordAuthenticationToken authentication =
                         new UsernamePasswordAuthenticationToken(
                                 userDetails,

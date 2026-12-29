@@ -20,6 +20,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+
 @Service
 @RequiredArgsConstructor
 public class UserService {
@@ -51,6 +54,17 @@ public class UserService {
         if(user.getUsername().equalsIgnoreCase(currentAdminUsername)) throw new BadRequestException("Cannot lock the admin account");
         user.setStatus(!Boolean.TRUE.equals(user.getStatus()));
         return UserSummaryResponse.from(userRepository.save(user));
+    }
+
+    @Transactional
+    public void deleteUser(Long userId,String currentAdminUsername){
+        User user=userRepository.findById(userId).filter(u->!Boolean.TRUE.equals(u.getIsDeleted())).orElseThrow(()->new ResourceNotFoundException("Cannot find username with this Id: "+userId));
+        if(user.getUsername().equalsIgnoreCase(currentAdminUsername)){
+            throw new BadRequestException("Cannot delete your own admin account");
+        }
+        user.setIsDeleted(true);
+        user.setStatus(false);
+        userRepository.save(user);
     }
 
     @Transactional
@@ -112,6 +126,7 @@ public class UserService {
         if(!request.getNewPass().equals(request.getConfirmNewPass())) throw new BadRequestException("Confirm password doesn't match");
         if(request.getOldPass().equals(request.getNewPass())) throw new BadRequestException("New password have to be different old password");
         user.setPassword(passwordEncoder.encode(request.getNewPass()));
+        user.setPasswordChangedAt(Instant.now().truncatedTo(ChronoUnit.SECONDS));
         userRepository.save(user);
     }
 }

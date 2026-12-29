@@ -7,6 +7,7 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
+import java.time.Instant;
 import java.util.Collection;
 import java.util.stream.Collectors;
 
@@ -20,6 +21,7 @@ public class UserDetailsImpl implements UserDetails {
     private final boolean active;
     private final boolean deleted;
     private final Collection<? extends GrantedAuthority> authorities;
+    private final Instant passwordChangedAt;
 
     public static UserDetailsImpl build(User user) {
         Collection<GrantedAuthority> authorities = user.getRoles().stream()
@@ -34,7 +36,9 @@ public class UserDetailsImpl implements UserDetails {
                 user.getPassword(),
                 Boolean.TRUE.equals(user.getStatus()),
                 Boolean.TRUE.equals(user.getIsDeleted()),
-                authorities
+                authorities,
+                user.getPasswordChangedAt()
+
         );
     }
 
