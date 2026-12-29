@@ -34,8 +34,10 @@ public class AuthService {
     private final AuthenticationManager authenticationManager;
     private final JwtProvider jwtProvider;
 
+    // Đăng ký tài khoản mới và gán quyền mặc định ROLE_USER
     @Transactional
     public UserSummaryResponse signUp(SignUpRequest request) {
+        // Kiểm tra trùng username, email và số điện thoại trước khi tạo
         if(userRepository.existsByUsername(request.getUsername())) {
             throw new DuplicateResourceException("Username is already in use: "+request.getUsername());
         }
@@ -53,6 +55,7 @@ public class AuthService {
                 .username(request.getUsername().trim())
                 .email(request.getEmail().trim())
                 .fullname(request.getFullname().trim())
+                // Mã hóa mật khẩu bằng BCrypt trước khi lưu xuống DB
                 .password(passwordEncoder.encode(request.getPassword()))
                 .phone(request.getPhone())
                 .address(request.getAddress())
@@ -66,7 +69,9 @@ public class AuthService {
         return UserSummaryResponse.from(saved);
     }
 
+    // Xác thực đăng nhập và cấp JWT token cho người dùng
     public AuthResponse signIn(SignInRequest request){
+        // Nhờ Spring Security kiểm tra username, mật khẩu và trạng thái khóa tài khoản
         Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(request.getUsername(), request.getPassword())
         );

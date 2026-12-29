@@ -14,6 +14,7 @@ public class PageResponse<T> {
     private int totalPages;
     private boolean last;
 
+    // Rút gọn đối tượng Page gốc của Spring về 6 thông tin phân trang cần thiết
     public static<T> PageResponse<T> from(Page<T> page){
         return PageResponse.<T>builder()
                 .content(page.getContent())

@@ -73,6 +73,7 @@ public class CategoryService {
                 .orElseThrow(() -> new ResourceNotFoundException("Category not found with id: " + categoryId));
 
         String name = request.getCategoryName().trim();
+        // Kiểm tra trùng tên với các danh mục khác (loại trừ chính ID đang sửa)
         if (categoryRepository.existsByCategoryNameIgnoreCaseAndCategoryIdNot(name, categoryId)) {
             throw new DuplicateResourceException("Category name already exists: " + name);
         }

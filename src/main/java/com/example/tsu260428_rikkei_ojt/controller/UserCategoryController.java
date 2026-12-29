@@ -17,6 +17,7 @@ import java.util.List;
 public class UserCategoryController {
     private final CategoryService categoryService;
 
+    // Danh sách các danh mục đang mở bán (status = true)
     @GetMapping
     public ResponseEntity<ApiResponse<List<CategoryResponse>>> getActiveCategories() {
         return ResponseEntity.ok(ApiResponse.ok(categoryService.getActiveCategories()));

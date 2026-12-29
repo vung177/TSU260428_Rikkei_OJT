@@ -23,6 +23,7 @@ public class JwtProvider {
     private final SecretKey secretKey;
     private final long expirationMs;
 
+    // Khởi tạo khóa ký HMAC-SHA và thời gian sống của token từ cấu hình application.properties
     public JwtProvider(
             @Value("${app.jwt.secret}") String secret,
             @Value("${app.jwt.expiration-ms}") long expirationMs){
@@ -30,6 +31,7 @@ public class JwtProvider {
         this.expirationMs = expirationMs;
     }
 
+    // Tạo chuỗi JWT token mới chứa username, userId, danh sách quyền và thời hạn
     public String generateToken(UserDetailsImpl userDetails) {
         Date now = new Date();
         Date expiryDate = new Date(now.getTime()+expirationMs);
@@ -48,6 +50,7 @@ public class JwtProvider {
                 .compact();
     }
 
+    // Giải mã token để lấy lại username của chủ vé
     public String getUsernameFromToken(String token) {
         Claims claims = Jwts.parser()
                 .verifyWith(secretKey)
@@ -57,12 +60,14 @@ public class JwtProvider {
         return claims.getSubject();
     }
 
+    // Lấy thời điểm cấp token (iat) để đối chiếu khi người dùng đổi mật khẩu
     public Instant getIssuedAt(String token){
         return Jwts.parser().verifyWith(secretKey).build()
                 .parseSignedClaims(token).getPayload()
                 .getIssuedAt().toInstant();
     }
 
+    // Kiểm tra chữ ký token có hợp lệ và còn thời hạn sử dụng hay không
     public boolean validateToken(String token) {
         try{
             Jwts.parser()

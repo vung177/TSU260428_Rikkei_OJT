@@ -21,7 +21,7 @@ public class AdminUserController {
     private final UserService userService;
     private final RoleRepository roleRepository;
 
-    // Lay danh sach nguoi dung
+    // Lấy danh sách người dùng (có phân trang và sắp xếp)
     @GetMapping("/users")
     public ResponseEntity<ApiResponse<PageResponse<UserSummaryResponse>>>getUsers(
             @RequestParam(defaultValue="0")int page,
@@ -32,7 +32,7 @@ public class AdminUserController {
         return ResponseEntity.ok(ApiResponse.ok(userService.getUsers(page,size,sortBy,direction)));
     }
 
-    // Tim kiem nguoi dung theo ten
+    // Tìm kiếm người dùng theo họ tên
     @GetMapping("/users/search")
     public ResponseEntity<ApiResponse<PageResponse<UserSummaryResponse>>>searchUsers(
             @RequestParam(defaultValue="")String keyword,
@@ -42,7 +42,7 @@ public class AdminUserController {
         return ResponseEntity.ok(ApiResponse.ok(userService.searchUsers(keyword,page,size)));
     }
 
-    // Khoa-Mo khoa nguoi dung
+    // Khóa hoặc mở khóa tài khoản người dùng
     @PutMapping("/users/{userId}")
     public ResponseEntity<ApiResponse<UserSummaryResponse>> toggleUserStatus(@PathVariable Long userId, Authentication authentication){
         UserSummaryResponse updated=userService.toggleUserStatus(userId,authentication.getName());
@@ -50,26 +50,26 @@ public class AdminUserController {
         return ResponseEntity.ok(ApiResponse.success(200,msg,updated));
     }
 
-    // Xoa mem nguoi dung
+    // Xóa mềm tài khoản người dùng
     @DeleteMapping("/users/{userId}")
     public ResponseEntity<ApiResponse<Void>>deleteUser(@PathVariable Long userId, Authentication authentication){
         userService.deleteUser(userId,authentication.getName());
         return ResponseEntity.ok(ApiResponse.success(200,"User deleted successfully",null));
     }
 
-    // Them quyen cho nguoi dung
+    // Gán thêm quyền cho người dùng
     @PostMapping("/users/{userId}/role/{roleId}")
     public ResponseEntity<ApiResponse<UserSummaryResponse>>addRoleToUser(@PathVariable Long userId,@PathVariable Long roleId){
         return ResponseEntity.ok(ApiResponse.success(200, "The role was added to user",userService.addRoleToUser(userId,roleId)));
     }
 
-    // Xoa quyen cua nguoi dung
+    // Gỡ quyền của người dùng
     @DeleteMapping("/users/{userId}/role/{roleId}")
     public ResponseEntity<ApiResponse<UserSummaryResponse>>removeRoleFromUser(@PathVariable Long userId,@PathVariable Long roleId,Authentication authentication){
         return ResponseEntity.ok(ApiResponse.success(200,"The user's role was removed",userService.removeRoleFromUser(userId,roleId,authentication.getName())));
     }
 
-    // Lay danh sach quyen
+    // Lấy danh sách toàn bộ quyền trong hệ thống
     @GetMapping("/roles")
     public ResponseEntity<ApiResponse<List<Role>>>getAllRoles(){
         return ResponseEntity.ok(ApiResponse.ok(roleRepository.findAll()));

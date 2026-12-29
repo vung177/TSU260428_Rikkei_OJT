@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.*;
 public class AdminCategoryController {
     private final CategoryService categoryService;
 
-    // Danh sach tat ca danh muc (phan trang va sap xep)
+    // Danh sách tất cả danh mục (có phân trang và sắp xếp)
     @GetMapping
     public ResponseEntity<ApiResponse<PageResponse<CategoryResponse>>> getAllCategories(
             @RequestParam(defaultValue="0")int page,
@@ -27,25 +27,25 @@ public class AdminCategoryController {
         return ResponseEntity.ok(ApiResponse.ok(categoryService.getCategories(page,size,sortBy,direction))   );
 
     }
-    // Danh muc theo Id
+    // Xem chi tiết danh mục theo ID
     @GetMapping("/{categoryId}")
     public ResponseEntity<ApiResponse<CategoryResponse>>getCategoryById(@PathVariable Long categoryId){
         return ResponseEntity.ok(ApiResponse.ok(categoryService.getCategoryById(categoryId)));
     }
-    // Tao moi danh muc
+    // Thêm mới danh mục
     @PostMapping
     public ResponseEntity<ApiResponse<CategoryResponse>> createCategory(@Valid @RequestBody CategoryRequest request){
         CategoryResponse created=categoryService.createCategory(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success(201,"Category created successfully",created));
     }
 
-    // Chinh sua danh muc
+    // Cập nhật thông tin danh mục
     @PutMapping("/{categoryId}")
     public ResponseEntity<ApiResponse<CategoryResponse>> updateCategory(@PathVariable Long categoryId, @Valid @RequestBody CategoryRequest request) {
         return ResponseEntity.ok(ApiResponse.success(200,"Category updated successfully",categoryService.updateCategory(categoryId,request)));
     }
 
-    // Xoa danh muc (xoa mem)
+    // Xóa mềm danh mục (chuyển status về false)
     @DeleteMapping("/{categoryId}")
     public ResponseEntity<ApiResponse<Void>> deleteCategory(@PathVariable Long categoryId){
         categoryService.deleteCategory(categoryId);

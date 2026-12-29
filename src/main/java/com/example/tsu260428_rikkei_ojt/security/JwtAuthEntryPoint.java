@@ -9,8 +9,8 @@ import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 
+// Trả về JSON lỗi 401 ngay tại tầng Filter khi request thiếu token hoặc token không hợp lệ
 @Component
-
 public class JwtAuthEntryPoint implements AuthenticationEntryPoint {
     @Override
     public void commence(

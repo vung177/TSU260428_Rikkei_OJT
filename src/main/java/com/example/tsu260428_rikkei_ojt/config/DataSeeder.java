@@ -28,14 +28,14 @@ public class DataSeeder implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        // Default
+        // Tự động khởi tạo các quyền mặc định nếu bảng roles chưa có
         for(RoleName roleName: RoleName.values()){
             if(!roleRepository.existsByRoleName(roleName)){
                 roleRepository.save(Role.builder().roleName(roleName).build());
                 log.info("Seeded role: {}",roleName);
             }
         }
-        // Admin (admin01)
+        // Tạo sẵn tài khoản quản trị mặc định admin01 ở lần chạy đầu tiên
         if(!userRepository.existsByUsername("admin01")){
             Role adminRole = roleRepository.findByRoleName(RoleName.ROLE_ADMIN)
                     .orElseThrow(()->new IllegalStateException("ROLE_ADMIN not found"));

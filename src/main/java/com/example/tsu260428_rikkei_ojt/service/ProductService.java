@@ -37,7 +37,7 @@ public class ProductService {
         return PageResponse.from(result);
     }
 
-    // Xem chi tiết 1 sản phẩm đang bán theo ID
+    // Xem chi tiết 1 sản phẩm đang bán theo ID (chưa xóa mềm và danh mục đang mở)
     @Transactional(readOnly = true)
     public ProductResponse getUserProductById(Long productId) {
         Product product = productRepository.findById(productId)
@@ -116,6 +116,7 @@ public class ProductService {
                 .orElseThrow(() -> new ResourceNotFoundException("Category not found with this Id: " + request.getCategoryId()));
 
         Product product = Product.builder()
+                // Tự sinh mã SKU duy nhất bằng UUID
                 .sku(UUID.randomUUID().toString())
                 .productName(name)
                 .description(request.getDescription())

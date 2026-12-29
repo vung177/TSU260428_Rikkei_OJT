@@ -21,12 +21,14 @@ import org.springframework.web.bind.annotation.RestController;
 public class AuthController {
     private final AuthService authService;
 
+    // Đăng ký tài khoản khách hàng mới
     @PostMapping("/sign-up")
     public ResponseEntity<ApiResponse<UserSummaryResponse>> signUp(@Valid @RequestBody SignUpRequest request) {
         UserSummaryResponse data = authService.signUp(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success(201,"Account registed succeesfully", data));
     }
 
+    // Đăng nhập và nhận chuỗi JWT accessToken
     @PostMapping("/sign-in")
     public ResponseEntity<ApiResponse<AuthResponse>> signIn(@Valid @RequestBody SignInRequest request) {
         AuthResponse data = authService.signIn(request);

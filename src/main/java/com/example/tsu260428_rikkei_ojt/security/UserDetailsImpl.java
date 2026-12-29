@@ -11,6 +11,7 @@ import java.time.Instant;
 import java.util.Collection;
 import java.util.stream.Collectors;
 
+// Chuyển đổi thực thể User sang chuẩn UserDetails để Spring Security kiểm tra quyền và trạng thái
 @Getter @AllArgsConstructor
 public class UserDetailsImpl implements UserDetails {
     private final Long userId;
@@ -23,6 +24,7 @@ public class UserDetailsImpl implements UserDetails {
     private final Collection<? extends GrantedAuthority> authorities;
     private final Instant passwordChangedAt;
 
+    // Chuyển danh sách Role của User thành danh sách quyền GrantedAuthority của Spring Security
     public static UserDetailsImpl build(User user) {
         Collection<GrantedAuthority> authorities = user.getRoles().stream()
                 .map(role -> new SimpleGrantedAuthority(role.getRoleName().name()))
@@ -47,6 +49,7 @@ public class UserDetailsImpl implements UserDetails {
         return true;
     }
 
+    // Trả về false nếu tài khoản bị Admin khóa (status = false)
     @Override
     public boolean isAccountNonLocked() {
         return active;
@@ -57,6 +60,7 @@ public class UserDetailsImpl implements UserDetails {
         return true;
     }
 
+    // Trả về false nếu tài khoản đã bị xóa mềm (isDeleted = true)
     @Override
     public boolean isEnabled() {
         return !deleted;

@@ -29,15 +29,18 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             HttpServletResponse response,
             FilterChain filterChain
     ) throws ServletException, IOException {
+        // Tách chuỗi token phía sau tiền tố "Bearer " (7 ký tự) trong header Authorization
         String bearer = request.getHeader("Authorization");
         String token = (StringUtils.hasText(bearer) && bearer.startsWith("Bearer ")) ? bearer.substring(7) : null;
 
         if(StringUtils.hasText(token)&&jwtProvider.validateToken(token)){
             String username = jwtProvider.getUsernameFromToken(token);
             UserDetailsImpl userDetails = (UserDetailsImpl)userDetailsService.loadUserByUsername(username);
+            // Từ chối các token cũ được cấp trước thời điểm người dùng đổi mật khẩu gần nhất
             Instant changedAt=userDetails.getPasswordChangedAt();
             boolean tokenStillGood=changedAt==null||!jwtProvider.getIssuedAt(token).isBefore(changedAt);
 
+            // Chỉ lưu thông tin xác thực vào SecurityContext khi tài khoản còn hoạt động và không bị khóa
             if(userDetails.isEnabled()&&userDetails.isAccountNonLocked()&&tokenStillGood){
                 UsernamePasswordAuthenticationToken authentication =
                         new UsernamePasswordAuthenticationToken(
@@ -48,6 +51,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                 SecurityContextHolder.getContext().setAuthentication(authentication);
             }
         }
+        // Cho phép request tiếp tục đi qua các chốt kiểm tra tiếp theo
         filterChain.doFilter(request,response);
     }
 }

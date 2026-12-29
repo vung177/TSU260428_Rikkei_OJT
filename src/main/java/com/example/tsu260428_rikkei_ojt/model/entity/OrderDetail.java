@@ -9,6 +9,7 @@ import java.math.BigDecimal;
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
 @Table(name = "order_details")
 public class OrderDetail {
+    // Khóa chính gồm cặp (order_id, product_id)
     @EmbeddedId
     private OrderDetailId id;
 

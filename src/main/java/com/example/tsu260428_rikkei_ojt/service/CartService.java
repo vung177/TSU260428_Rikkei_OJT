@@ -30,6 +30,7 @@ public class CartService {
     private final UserRepository userRepository;
     private final OrderRepository orderRepository;
 
+    // Lấy danh sách các sản phẩm hiện có trong giỏ hàng của user
     @Transactional(readOnly=true)
     public List<CartItemResponse>getCartItems(Long userId){
         return shoppingCartRepository.findAllByUserIdWithProduct(userId).stream()
@@ -37,6 +38,7 @@ public class CartService {
                 .toList();
     }
 
+    // Thêm sản phẩm vào giỏ (nếu đã có sẵn trong giỏ thì cộng dồn số lượng)
     @Transactional
     public CartItemResponse addToCart(Long userId, AddToCartRequest request){
         User user=userRepository.findById(userId)
@@ -47,6 +49,7 @@ public class CartService {
                 .filter(p->!Boolean.TRUE.equals(p.getIsDeleted())&&Boolean.TRUE.equals(p.getCategory().getStatus()))
                 .orElseThrow(()->new ResourceNotFoundException("Active product not found with this Id: "+request.getProductId()));
 
+        // Kiểm tra sản phẩm đã nằm trong giỏ của user chưa để cộng dồn số lượng
         ShoppingCart cartItem=shoppingCartRepository.findByUserUserIdAndProductProductId(userId,product.getProductId()).orElse(null);
 
         int newQuantity=request.getQuantity()+(cartItem!=null ? cartItem.getOrderQuantity():0);
@@ -62,6 +65,7 @@ public class CartService {
         return  CartItemResponse.from(shoppingCartRepository.save(cartItem));
     }
 
+    // Cập nhật số lượng đặt mua của 1 món hàng trong giỏ
     @Transactional
     public CartItemResponse updateCartItemQuantity(Long userId,Long cartItemId,UpdateCartItemRequest request){
         ShoppingCart cartItem=shoppingCartRepository.findByIdAndUserId(cartItemId,userId).orElseThrow(()->new ResourceNotFoundException("Product not found in cart with ID: "+cartItemId));
@@ -73,15 +77,18 @@ public class CartService {
         return CartItemResponse.from(shoppingCartRepository.save(cartItem));
     }
 
+    // Xóa 1 sản phẩm khỏi giỏ hàng (chỉ xóa được món thuộc về chính user đó)
     @Transactional
     public void removeCartItem(Long userId,Long cartItemId){
         ShoppingCart cartItem=shoppingCartRepository.findByIdAndUserId(cartItemId,userId).orElseThrow(()->new ResourceNotFoundException("Product not found in cart with ID: "+cartItemId));
         shoppingCartRepository.delete(cartItem);
     }
 
+    // Xóa toàn bộ sản phẩm trong giỏ hàng của user
     @Transactional
     public void clearCart(Long userId) {shoppingCartRepository.deleteAllByUserId(userId);}
 
+    // Đặt hàng từ giỏ hiện tại: tính tổng tiền, tạo đơn WAITING, trừ tồn kho và làm trống giỏ
     @Transactional
     public OrderResponse checkout(Long userId, CheckoutRequest request){
         User user=userRepository.findById(userId).orElseThrow(()->new ResourceNotFoundException("User not found"));
@@ -100,6 +107,7 @@ public class CartService {
             totalPrice=totalPrice.add(lineTotal);
         }
 
+        // Nếu khách để trống thông tin người nhận thì lấy mặc định từ hồ sơ tài khoản
         String receiveName=(request!=null&&StringUtils.hasText(request.getReceiveName())) ? request.getReceiveName().trim() : user.getFullname();
         String receiveAddress=(request!=null&&StringUtils.hasText(request.getReceiveAddress())) ? request.getReceiveAddress().trim() : user.getAddress();
         String receivePhone=(request!=null&&StringUtils.hasText(request.getReceivePhone())) ?request.getReceivePhone().trim() : user.getPhone();
@@ -118,14 +126,15 @@ public class CartService {
                 .orderDetails(new ArrayList<>())
                 .build();
 
+        // Lưu đơn hàng trước để lấy mã orderId gán cho chi tiết đơn hàng
         Order savedOrder=orderRepository.save(order);
         for(ShoppingCart item:cartItems){
             Product product=item.getProduct();
-//            product.setStockQuantity(product.getStockQuantity()-item.getOrderQuantity());
-//            productRepository.save(product);
+            // Trừ kho trực tiếp bằng câu UPDATE để tránh bán lố khi nhiều người đặt cùng lúc
             if(productRepository.decreaseStock(product.getProductId(),item.getOrderQuantity())==0){
                 throw new BadRequestException("Not enough stock for "+product.getProductName()+" (left: "+product.getStockQuantity()+")");
             }
+            // Chốt cứng tên và giá sản phẩm tại thời điểm mua vào chi tiết hóa đơn
             OrderDetail detail=OrderDetail.builder()
                     .id(new OrderDetailId(savedOrder.getOrderId(),product.getProductId()))
                     .order(savedOrder)

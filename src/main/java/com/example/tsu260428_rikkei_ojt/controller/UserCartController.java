@@ -23,41 +23,41 @@ import java.util.List;
 public class UserCartController {
     private final CartService cartService;
 
-    // Danh sach san pham
+    // Danh sách sản phẩm trong giỏ hàng hiện tại
     @GetMapping("/list")
     public ResponseEntity<ApiResponse<List<CartItemResponse>>> getCartItems(@AuthenticationPrincipal UserDetailsImpl currentUser){
         return ResponseEntity.ok(ApiResponse.ok(cartService.getCartItems(currentUser.getUserId())));
     }
 
-    // Them moi san pham
+    // Thêm sản phẩm vào giỏ hàng
     @PostMapping("/add")
     public ResponseEntity<ApiResponse<CartItemResponse>>addToCart(@AuthenticationPrincipal UserDetailsImpl currentUser,@Valid @RequestBody AddToCartRequest request){
         CartItemResponse item=cartService.addToCart(currentUser.getUserId(),request);
         return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success(201,"Product added successfully",item));
     }
 
-    // Thay doi so luong dat hang
+    // Thay đổi số lượng đặt mua của 1 sản phẩm trong giỏ
     @PutMapping("/items/{cartItemId}")
     public ResponseEntity<ApiResponse<CartItemResponse>>updateCartItemQuantity(@AuthenticationPrincipal UserDetailsImpl currentUser, @PathVariable Long cartItemId, @Valid @RequestBody UpdateCartItemRequest request){
         CartItemResponse updated=cartService.updateCartItemQuantity(currentUser.getUserId(),cartItemId,request);
         return ResponseEntity.ok(ApiResponse.success(200,"Product updated successfully",updated));
     }
 
-    // Xoa san pham trong gio hang
+    // Xóa 1 sản phẩm khỏi giỏ hàng
     @DeleteMapping("/items/{cartItemId}")
     public ResponseEntity<ApiResponse<Void>>removeCartItem(@AuthenticationPrincipal UserDetailsImpl currentUser, @PathVariable Long cartItemId){
         cartService.removeCartItem(currentUser.getUserId(),cartItemId);
         return ResponseEntity.ok(ApiResponse.success(200,"Product deleted successfully",null));
     }
 
-    // Xoa toan bo san pham
+    // Xóa sạch toàn bộ sản phẩm trong giỏ hàng
     @DeleteMapping("/clear")
     public ResponseEntity<ApiResponse<Void>>clearCart(@AuthenticationPrincipal UserDetailsImpl currentUser){
         cartService.clearCart(currentUser.getUserId());
         return ResponseEntity.ok(ApiResponse.success(200,"All products deleted successfully",null));
     }
 
-    // Checkout
+    // Đặt hàng (nếu không truyền thông tin nhận hàng thì lấy mặc định từ tài khoản user)
     @PostMapping("/checkout")
     public ResponseEntity<ApiResponse<OrderResponse>>checkOut(@AuthenticationPrincipal UserDetailsImpl currentUser,@Valid @RequestBody(required = false) CheckoutRequest request){
         OrderResponse order=cartService.checkout(currentUser.getUserId(),request);

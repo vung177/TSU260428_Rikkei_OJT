@@ -12,8 +12,11 @@ public interface UserRepository extends JpaRepository<User, Long> {
     boolean existsByUsername(String username);
     boolean existsByEmail(String email);
     boolean existsByPhone(String phone);
+    // Kiểm tra trùng email/SĐT khi cập nhật hồ sơ (loại trừ chính userId đang sửa)
     boolean existsByEmailAndUserIdNot(String email, Long userId);
     boolean existsByPhoneAndUserIdNot(String phone, Long userId);
+
+    // Lấy danh sách và tìm kiếm theo họ tên đối với các tài khoản chưa xóa mềm
     Page<User> findAllByIsDeletedFalse(Pageable pageable);
     Page<User> findAllByIsDeletedFalseAndFullnameContainingIgnoreCase(String keyword, Pageable pageable);
 }

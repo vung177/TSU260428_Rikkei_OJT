@@ -17,18 +17,18 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class UserAccountController {
     private final UserService userService;
-    // Thong tin tai khoan
+    // Xem thông tin tài khoản của người dùng đang đăng nhập
     @GetMapping
     public ResponseEntity<ApiResponse<UserSummaryResponse>>getAccount(@AuthenticationPrincipal UserDetailsImpl currentUser){
         return ResponseEntity.ok(ApiResponse.ok(userService.getAccount(currentUser.getUserId())));
     }
-    // Cap nhat thong tin user
+    // Cập nhật thông tin hồ sơ cá nhân
     @PutMapping
     public ResponseEntity<ApiResponse<UserSummaryResponse>>updateAccount(@AuthenticationPrincipal UserDetailsImpl currentUser, @Valid @RequestBody UpdateAccountRequest request){
         UserSummaryResponse updated=userService.updateAccount(currentUser.getUserId(),request);
         return ResponseEntity.ok(ApiResponse.success(200,"User's information successfully updated",updated));
     }
-    // Thay doi mat khau
+    // Đổi mật khẩu tài khoản đang đăng nhập
     @PutMapping("/change-password")
     public ResponseEntity<ApiResponse<Void>>changePassword(@AuthenticationPrincipal UserDetailsImpl currentUser, @Valid @RequestBody ChangePasswordRequest request){
         userService.changePassword(currentUser.getUserId(),request);

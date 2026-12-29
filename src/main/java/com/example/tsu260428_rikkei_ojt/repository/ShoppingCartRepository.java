@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Optional;
 
 public interface ShoppingCartRepository extends JpaRepository<ShoppingCart, Long> {
+    // Lấy toàn bộ giỏ hàng của user kèm sẵn thông tin sản phẩm và danh mục
     @Query("""
     select sc from ShoppingCart sc
         join fetch sc.product p
@@ -20,6 +21,7 @@ public interface ShoppingCartRepository extends JpaRepository<ShoppingCart, Long
     List<ShoppingCart> findAllByUserIdWithProduct(@Param("userId")Long userId);
     Optional<ShoppingCart> findByUserUserIdAndProductProductId(Long userId, Long productId);
 
+    // Tìm món trong giỏ theo cả cartItemId và userId để tránh sửa/xóa nhầm giỏ của người khác
     @Query("""
     select sc from ShoppingCart sc
         join fetch sc.product p
@@ -27,6 +29,7 @@ public interface ShoppingCartRepository extends JpaRepository<ShoppingCart, Long
     """)
     Optional<ShoppingCart>findByIdAndUserId(@Param("cartItemId")Long cartItemId,@Param("userId")Long userId);
 
+    // Xóa toàn bộ sản phẩm trong giỏ hàng của user bằng 1 câu lệnh DELETE
     @Modifying
     @Query("delete from ShoppingCart sc where sc.user.userId=:userId")
     void deleteAllByUserId(@Param("userId")Long userId);

@@ -30,6 +30,7 @@ public class UserService {
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
 
+    // Lấy danh sách người dùng chưa xóa mềm (có phân trang và sắp xếp)
     @Transactional(readOnly=true)
     public PageResponse<UserSummaryResponse>getUsers(int page,int size,String sortBy,String direction){
         Sort.Direction sortDirection="desc".equalsIgnoreCase(direction) ? Sort.Direction.DESC:Sort.Direction.ASC;
@@ -38,6 +39,7 @@ public class UserService {
         return PageResponse.from(result);
     }
 
+    // Tìm kiếm người dùng theo họ tên (chỉ lấy tài khoản chưa xóa mềm)
     @Transactional(readOnly=true)
     public PageResponse<UserSummaryResponse>searchUsers(String keyword,int page,int size){
         String safeKeyword=keyword==null?"":keyword.trim();
@@ -46,16 +48,19 @@ public class UserService {
         return PageResponse.from(result);
     }
 
+    // Khóa hoặc mở khóa tài khoản người dùng (đảo trạng thái status)
     @Transactional
     public UserSummaryResponse toggleUserStatus(Long userId,String currentAdminUsername){
         User user=userRepository.findById(userId)
                 .filter(u->!Boolean.TRUE.equals(u.getIsDeleted()))
                 .orElseThrow(()->new ResourceNotFoundException("Cannot find username with this Id: "+userId));
+        // Chặn không cho admin tự khóa tài khoản đang đăng nhập của mình
         if(user.getUsername().equalsIgnoreCase(currentAdminUsername)) throw new BadRequestException("Cannot lock the admin account");
         user.setStatus(!Boolean.TRUE.equals(user.getStatus()));
         return UserSummaryResponse.from(userRepository.save(user));
     }
 
+    // Xóa mềm người dùng (ẩn khỏi danh sách và khóa đăng nhập nhưng vẫn giữ lịch sử đơn hàng)
     @Transactional
     public void deleteUser(Long userId,String currentAdminUsername){
         User user=userRepository.findById(userId).filter(u->!Boolean.TRUE.equals(u.getIsDeleted())).orElseThrow(()->new ResourceNotFoundException("Cannot find username with this Id: "+userId));
@@ -67,6 +72,7 @@ public class UserService {
         userRepository.save(user);
     }
 
+    // Gán thêm quyền mới vào bảng trung gian user_role cho người dùng
     @Transactional
     public UserSummaryResponse addRoleToUser(Long userId,Long roleId){
         User user=userRepository.findById(userId)
@@ -79,6 +85,7 @@ public class UserService {
         return UserSummaryResponse.from(userRepository.save(user));
     }
 
+    // Gỡ quyền của người dùng (giữ lại ít nhất 1 quyền và cấm admin tự gỡ quyền của mình)
     @Transactional
     public UserSummaryResponse removeRoleFromUser(Long userId,Long roleId,String currentAdminUsername){
         User user=userRepository.findById(userId)
@@ -96,12 +103,14 @@ public class UserService {
         return UserSummaryResponse.from(userRepository.save(user));
     }
 
+    // Xem thông tin tài khoản cá nhân đang đăng nhập
     @Transactional(readOnly=true)
     public UserSummaryResponse getAccount(Long userId){
         User user=userRepository.findById(userId).filter(u->!Boolean.TRUE.equals(u.getIsDeleted())).orElseThrow(()->new ResourceNotFoundException("Cannot find this account"));
         return UserSummaryResponse.from(user);
     }
 
+    // Cập nhật thông tin hồ sơ cá nhân (kiểm tra trùng email, SĐT với người dùng khác)
     @Transactional
     public UserSummaryResponse updateAccount(Long userId, UpdateAccountRequest request){
         User user=userRepository.findById(userId).filter(u->!Boolean.TRUE.equals(u.getIsDeleted())).orElseThrow(()->new ResourceNotFoundException("Cannot find this account"));
@@ -119,13 +128,16 @@ public class UserService {
 
     }
 
+    // Đổi mật khẩu và lưu mốc thời gian để vô hiệu hóa các token cũ
     @Transactional
     public void changePassword(Long userId, ChangePasswordRequest request){
         User user=userRepository.findById(userId).filter(u->!Boolean.TRUE.equals(u.getIsDeleted())).orElseThrow(()->new ResourceNotFoundException("Cannot find this account"));
+        // Dùng matches của BCrypt để đối chiếu mật khẩu thô với chuỗi đã băm trong DB
         if(!passwordEncoder.matches(request.getOldPass(),user.getPassword())) throw new BadRequestException("Old password doesn't match");
         if(!request.getNewPass().equals(request.getConfirmNewPass())) throw new BadRequestException("Confirm password doesn't match");
         if(request.getOldPass().equals(request.getNewPass())) throw new BadRequestException("New password have to be different old password");
         user.setPassword(passwordEncoder.encode(request.getNewPass()));
+        // Cắt tròn xuống giây cho khớp với chuẩn thời gian iat bên trong JWT
         user.setPasswordChangedAt(Instant.now().truncatedTo(ChronoUnit.SECONDS));
         userRepository.save(user);
     }
